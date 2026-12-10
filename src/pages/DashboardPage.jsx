@@ -263,14 +263,14 @@ export default function DashboardPage() {
                   </div>
                   <div className="space-y-1">
                     <dt className="text-sm text-muted">Uang diterima pada rentang ini</dt>
-                    <dd className="font-display text-2xl font-semibold text-accent">
+                    <dd className="font-display text-2xl font-semibold text-ink">
                       <Rupiah amount={money.receivedInRange} />
                     </dd>
                   </div>
                   <div className="space-y-1">
                     <dt className="text-sm text-muted">Tagihan bulanan belum lunas</dt>
-                    <dd className="font-display text-2xl font-semibold text-warn-ink">
-                      <Link to="/tagihan" className="hover:underline">
+                    <dd className="font-display text-2xl font-semibold text-ink">
+                      <Link to="/tagihan" className="underline decoration-rule-2 underline-offset-4 hover:decoration-ink">
                         <Rupiah amount={money.unpaidMonthly} />
                       </Link>
                     </dd>
@@ -282,7 +282,7 @@ export default function DashboardPage() {
                         money.overdueCustomers > 0 ? 'text-error' : 'text-ink'
                       }`}
                     >
-                      <Link to="/tagihan?overdue=true" className="hover:underline">
+                      <Link to="/tagihan?overdue=true" className="underline decoration-rule-2 underline-offset-4 hover:decoration-current">
                         {money.overdueCustomers ?? 0} pelanggan
                       </Link>
                     </dd>

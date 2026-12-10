@@ -6,7 +6,81 @@ import Rupiah from '../components/Rupiah.jsx';
 import { OrderStatusBadge, PaymentStatusBadge } from '../components/StatusBadge.jsx';
 import StatusSteps from '../components/StatusSteps.jsx';
 import { useFetch } from '../hooks/useFetch.js';
-import { formatDate, formatDateTime, formatQuantity, HANDOVER_LABELS, unwrapOrder } from '../lib/format.js';
+import {
+  formatDate,
+  formatDateTime,
+  formatQuantity,
+  formatRupiah,
+  HANDOVER_LABELS,
+  PAYMENT_STATUS_LABELS,
+  STATUS_LABELS,
+  unwrapOrder,
+} from '../lib/format.js';
+
+// Printed copy only: a black-and-white cashier receipt, so "Simpan PDF" reads like the slip
+// handed over the counter. The screen layout above stays as is.
+function Receipt({ order }) {
+  return (
+    <article className="receipt print-only">
+      <header className="receipt-head">
+        <img src="/logo-mark.png" alt="" width="64" height="64" className="receipt-logo" />
+        <p className="receipt-brand">FAFE Laundry</p>
+        <p>Nota digital</p>
+      </header>
+
+      <hr />
+      <p className="receipt-strong">Nota #{order.id}</p>
+      <p>Masuk: {formatDateTime(order.createdAt)}</p>
+      <p>Atas nama: {order.customerName ?? 'Pelanggan'}</p>
+      <hr />
+
+      <ul className="receipt-items">
+        {(order.items ?? []).map((item, idx) => (
+          <li key={item.id ?? idx}>
+            <p>{item.serviceName}</p>
+            <p className="receipt-row">
+              <span>
+                {formatQuantity(item.quantity, item.unit)} x {formatRupiah(item.unitPrice)}
+              </span>
+              <span>{formatRupiah(item.subtotal)}</span>
+            </p>
+          </li>
+        ))}
+      </ul>
+
+      <hr />
+      <p className="receipt-row receipt-strong receipt-total">
+        <span>Total</span>
+        <span>{formatRupiah(order.total)}</span>
+      </p>
+      <hr />
+
+      <p className="receipt-row">
+        <span>Pembayaran</span>
+        <span>{PAYMENT_STATUS_LABELS[order.paymentStatus] ?? order.paymentStatus}</span>
+      </p>
+      <p className="receipt-row">
+        <span>Status cucian</span>
+        <span>{STATUS_LABELS[order.status] ?? order.status}</span>
+      </p>
+      <p className="receipt-row">
+        <span>Metode serah</span>
+        <span>{HANDOVER_LABELS[order.handoverMethod] ?? order.handoverMethod}</span>
+      </p>
+      <p className="receipt-row">
+        <span>Estimasi selesai</span>
+        <span>{formatDate(order.estimatedDoneAt)}</span>
+      </p>
+
+      <hr />
+      <footer className="receipt-foot">
+        <p>Terima kasih.</p>
+        <p>Cek status cucian di:</p>
+        <p className="receipt-link">{window.location.href}</p>
+      </footer>
+    </article>
+  );
+}
 
 export default function PublicTrackingPage() {
   const { token } = useParams();
@@ -15,8 +89,9 @@ export default function PublicTrackingPage() {
   const order = unwrapOrder(data);
 
   return (
-    <div className="min-h-screen bg-paper px-4 py-6">
-      <header className="mx-auto mb-6 flex max-w-2xl items-center justify-between gap-3 border-b border-rule pb-4">
+    <div className="min-h-screen bg-paper px-4 py-6 print:min-h-0 print:bg-transparent print:p-0">
+      {order && <Receipt order={order} />}
+      <header className="no-print mx-auto mb-6 flex max-w-2xl items-center justify-between gap-3 border-b border-rule pb-4">
         <div className="flex items-center gap-3">
           <img
             src="/logo-mark.png"
@@ -42,7 +117,7 @@ export default function PublicTrackingPage() {
         )}
       </header>
 
-      <main className="mx-auto max-w-2xl space-y-6">
+      <main className="no-print mx-auto max-w-2xl space-y-6">
         {loading && !data ? (
           <Loading text="Memuat status cucian..." />
         ) : error?.status === 404 ? (

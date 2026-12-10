@@ -8,8 +8,10 @@ export default function StatusSteps({ route = [], currentStatus, labels = STATUS
   return (
     <ol aria-label="Tahap pengerjaan cucian" className="grid gap-2 sm:grid-cols-5">
       {route.map((step, index) => {
-        const done = currentIndex > -1 && index < currentIndex;
-        const current = step === currentStatus;
+        // The last step of the route is the handover: once reached, the nota is closed, not in progress.
+        const finished = currentIndex === route.length - 1;
+        const done = currentIndex > -1 && (index < currentIndex || finished);
+        const current = step === currentStatus && !finished;
         const stepLabel = labels[step] ?? STATUS_LABELS[step] ?? step;
         const stateText = current ? 'Tahap sekarang' : done ? 'Selesai' : 'Menunggu';
 

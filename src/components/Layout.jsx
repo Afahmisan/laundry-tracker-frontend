@@ -33,7 +33,7 @@ export default function Layout() {
             </Link>
             <div className="hidden text-right text-sm leading-tight md:block">
               <p className="font-display font-medium text-ink">{user?.name}</p>
-              <p className="text-muted">{roleLabel}</p>
+              {roleLabel !== user?.name && <p className="text-muted">{roleLabel}</p>}
             </div>
             <button type="button" onClick={logout} className="key key-quiet">
               Keluar
