@@ -1,0 +1,6 @@
+@import "tailwindcss";
+
+/* Teks dasar lebih besar: pengguna utama kurang terbiasa dengan HP. */
+html {
+  font-size: 17px;
+}
