@@ -20,7 +20,7 @@ export default function Layout() {
       <header className="border-b border-rule bg-key-face">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-2">
           <NavLink to="/" className="flex min-h-11 items-center gap-2.5 no-underline">
-            <img src="/logo.png" alt="" width="40" height="40" className="size-10 rounded-input object-cover" />
+            <img src="/logo-mark.png" alt="" width="40" height="40" className="size-10 rounded-input object-cover" />
             <span className="font-display text-lg font-semibold text-accent">FAFE Laundry</span>
           </NavLink>
           <div className="flex items-center gap-3">

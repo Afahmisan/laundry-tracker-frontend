@@ -38,13 +38,12 @@ export default function LoginPage() {
     <main className="flex min-h-screen items-center justify-center bg-paper px-4 py-10">
       <div className="w-full max-w-sm">
         <div className="mb-6 flex flex-col items-center gap-3">
-          {/* The logo file carries a stray caption along its top edge; the inset crop hides it. */}
           <img
             src="/logo.png"
             alt="Logo FAFE Laundry"
-            width="128"
-            height="128"
-            className="size-32 rounded-card object-cover [clip-path:inset(3%_round_8px)]"
+            width="160"
+            height="160"
+            className="size-40 rounded-card"
           />
           <h1 className="text-center">Masuk untuk mulai kerja</h1>
         </div>
