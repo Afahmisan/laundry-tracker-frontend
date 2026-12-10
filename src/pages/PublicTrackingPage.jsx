@@ -1,0 +1,143 @@
+import { useParams } from 'react-router';
+import ErrorAlert from '../components/ErrorAlert.jsx';
+import { IconPrinter } from '../components/Icons.jsx';
+import Loading from '../components/Loading.jsx';
+import Rupiah from '../components/Rupiah.jsx';
+import { OrderStatusBadge, PaymentStatusBadge } from '../components/StatusBadge.jsx';
+import StatusSteps from '../components/StatusSteps.jsx';
+import { useFetch } from '../hooks/useFetch.js';
+import { formatDate, formatDateTime, formatQuantity, HANDOVER_LABELS, unwrapOrder } from '../lib/format.js';
+
+export default function PublicTrackingPage() {
+  const { token } = useParams();
+  const { data, loading, error, reload } = useFetch(`/public/orders/${token}`);
+
+  const order = unwrapOrder(data);
+
+  return (
+    <div className="min-h-screen bg-paper px-4 py-6">
+      <header className="mx-auto mb-6 flex max-w-2xl items-center justify-between gap-3 border-b border-rule pb-4">
+        <div className="flex items-center gap-3">
+          <img
+            src="/logo-mark.png"
+            alt="Logo FAFE Laundry"
+            width="44"
+            height="44"
+            fetchPriority="high"
+            className="size-11 rounded-input object-cover"
+          />
+          <div>
+            <p className="font-display text-lg font-semibold text-accent">FAFE Laundry</p>
+            <p className="text-sm text-ink-2">Nota digital dan status cucian</p>
+          </div>
+        </div>
+
+        {order && (
+          <div className="no-print flex flex-wrap gap-2">
+            <button type="button" onClick={() => window.print()} className="key key-primary key-quiet">
+              <IconPrinter size={18} />
+              <span>Simpan PDF</span>
+            </button>
+          </div>
+        )}
+      </header>
+
+      <main className="mx-auto max-w-2xl space-y-6">
+        {loading && !data ? (
+          <Loading text="Memuat status cucian..." />
+        ) : error?.status === 404 ? (
+          <section className="panel space-y-3 p-6 text-center">
+            <h1 className="mx-auto text-2xl">Nota tidak ditemukan</h1>
+            <p className="mx-auto text-ink-2">
+              Nota tidak ditemukan. Periksa kembali tautan dari WA.
+            </p>
+          </section>
+        ) : error ? (
+          <ErrorAlert error={error} onRetry={reload} />
+        ) : order ? (
+          <>
+            <section className="panel space-y-4 p-5">
+              <div className="flex flex-wrap items-start justify-between gap-3 border-b border-rule pb-4">
+                <div>
+                  <h1 className="num">Nota #{order.id}</h1>
+                  <p className="mt-1 text-ink-2">Atas nama {order.customerName ?? 'Pelanggan'}</p>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <OrderStatusBadge status={order.status} />
+                  <PaymentStatusBadge status={order.paymentStatus} />
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <h2 className="text-lg">Posisi cucian saat ini</h2>
+                <StatusSteps route={order.route ?? []} currentStatus={order.status} />
+              </div>
+
+              <dl className="grid gap-3 border-t border-rule pt-4 sm:grid-cols-3">
+                <div>
+                  <dt className="text-sm text-muted">Tanggal masuk</dt>
+                  <dd className="mt-0.5 text-ink">{formatDateTime(order.createdAt)}</dd>
+                </div>
+                <div>
+                  <dt className="text-sm text-muted">Estimasi selesai</dt>
+                  <dd className="mt-0.5 font-display font-semibold text-ink">{formatDate(order.estimatedDoneAt)}</dd>
+                </div>
+                <div>
+                  <dt className="text-sm text-muted">Metode serah</dt>
+                  <dd className="mt-0.5 text-ink">{HANDOVER_LABELS[order.handoverMethod] ?? order.handoverMethod}</dd>
+                </div>
+              </dl>
+            </section>
+
+            <section aria-labelledby="public-items-heading" className="panel p-5">
+              <h2 id="public-items-heading" className="mb-3 text-xl">
+                Rincian nota
+              </h2>
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th>Layanan</th>
+                    <th>Jumlah</th>
+                    <th className="text-right">Subtotal</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {(order.items ?? []).map((item, idx) => (
+                    <tr key={item.id ?? idx}>
+                      <td>
+                        <p className="font-medium text-ink">{item.serviceName}</p>
+                        <p className="text-sm text-muted">
+                          <Rupiah amount={item.unitPrice} /> / {String(item.unit ?? '').toLowerCase()}
+                        </p>
+                      </td>
+                      <td className="num text-ink-2">{formatQuantity(item.quantity, item.unit)}</td>
+                      <td className="text-right font-display font-semibold text-ink">
+                        <Rupiah amount={item.subtotal} />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+
+              <div className="mt-4 flex items-baseline justify-between border-t border-rule-2 pt-4">
+                <span className="font-display text-lg font-medium text-ink-2">Total tagihan</span>
+                <span className="font-display text-2xl font-semibold text-accent">
+                  <Rupiah amount={order.total} />
+                </span>
+              </div>
+            </section>
+
+            <div className="no-print flex flex-wrap items-center justify-between gap-3">
+              <p className="text-sm text-muted">
+                Simpan tautan ini atau tekan Simpan PDF sebagai salinan nota Anda.
+              </p>
+              <button type="button" onClick={() => reload()} className="key key-quiet">
+                Muat ulang status
+              </button>
+            </div>
+          </>
+        ) : null}
+      </main>
+    </div>
+  );
+}
