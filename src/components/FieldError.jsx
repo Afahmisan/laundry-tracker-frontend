@@ -1,6 +1,10 @@
-// Pesan validasi per input, dari ApiError.fields[name].
-export default function FieldError({ error, name }) {
+// Shows ApiError.fields[name] under its input; `id` pairs with the input's aria-describedby.
+export default function FieldError({ error, name, id }) {
   const message = error?.fields?.[name];
   if (!message) return null;
-  return <p className="mt-1 text-sm text-red-600">{message}</p>;
+  return (
+    <p id={id} className="mt-1.5 text-error">
+      {message}
+    </p>
+  );
 }

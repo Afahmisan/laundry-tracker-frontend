@@ -1,6 +1,103 @@
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: Cobalt (deal 2/3, seed aplikasi-kerja-laundry-untuk-1c54·7297de8d·2026-12-10·r0), accent set to the FAFE logo navy
+ * nav: top bar with wordmark, scrollable tab strip · signature: the navy keycap that moves a nota one step · states: loading, empty, error, field error, disabled
+ * axes: light/grotesk-sans/cool · posture: restrained · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P2 H2 E2 S3 R2 V2 · weakest: E, few screens are built yet, so the keycap and the logo carry identity until the nota screens land */
 @import "tailwindcss";
+@import "@fontsource/ibm-plex-sans/400.css";
+@import "@fontsource/ibm-plex-sans/500.css";
+@import "@fontsource/familjen-grotesk/500.css";
+@import "@fontsource/familjen-grotesk/600.css";
+@import "./tokens.css";
+@import "./base.css" layer(base);
 
-/* Teks dasar lebih besar: pengguna utama kurang terbiasa dengan HP. */
+/* Staff read on small phones, many with weak eyesight: a larger root size lifts every rem. */
 html {
   font-size: 17px;
+  --display-weight: 600;
+}
+
+@layer base {
+  a[href], button:not(:disabled), select, summary, label[for], [role="tab"] {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+}
+
+@layer components {
+  /* Keycap button: the one physical-feeling control, so the next tap is obvious. */
+  .key {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-xs);
+    min-height: 48px;
+    padding: 0 var(--space-lg);
+    border: 1px solid var(--color-rule-2);
+    border-radius: var(--radius-input);
+    background: var(--color-key-face);
+    color: var(--color-ink);
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--text-lg);
+    box-shadow: var(--shadow-key);
+    transition: transform 120ms var(--ease-out), box-shadow 120ms var(--ease-out), background-color 120ms var(--ease-out);
+  }
+  .key:hover:not(:disabled) {
+    transform: translateY(-1px);
+  }
+  .key:active:not(:disabled) {
+    transform: translateY(2px);
+    box-shadow: var(--shadow-key-press);
+  }
+  .key:disabled,
+  .key-primary:disabled {
+    border-color: var(--color-rule-2);
+    background: var(--color-paper-3);
+    color: var(--color-muted);
+    box-shadow: none;
+  }
+  .key-primary {
+    border-color: var(--color-accent-edge);
+    background: var(--color-accent);
+    color: var(--color-accent-ink);
+    box-shadow: var(--shadow-key-accent);
+  }
+  .key-primary:hover:not(:disabled) {
+    background: var(--color-accent-deep);
+  }
+  .key-quiet {
+    min-height: 44px;
+    font-size: var(--text-md);
+  }
+
+  .field {
+    display: block;
+    width: 100%;
+    min-height: 52px;
+    padding: 0 var(--space-md);
+    border: 1px solid var(--color-muted);
+    border-radius: var(--radius-input);
+    background: var(--color-key-face);
+    color: var(--color-ink);
+    font-size: var(--text-lg);
+  }
+  .field[aria-invalid="true"] {
+    border-color: var(--color-error);
+  }
+  .field-label {
+    display: block;
+    margin-bottom: var(--space-2xs);
+    font-family: var(--font-display);
+    font-weight: 500;
+    color: var(--color-ink-2);
+  }
+
+  .panel {
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-card);
+    background: var(--color-key-face);
+    box-shadow: var(--shadow-card);
+  }
 }

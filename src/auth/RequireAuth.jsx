@@ -11,7 +11,7 @@ export default function RequireAuth({ role }) {
   if (checking) return <Loading />;
   if (!user) return <Navigate to="/login" replace state={{ from: location.pathname }} />;
   if (role && user.role !== role) {
-    return <p className="p-6 text-center text-slate-600">Halaman ini hanya untuk pemilik.</p>;
+    return <p className="p-6 text-center text-ink-2">Halaman ini hanya bisa dibuka pemilik.</p>;
   }
   return <Outlet />;
 }

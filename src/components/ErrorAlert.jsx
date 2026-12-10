@@ -1,11 +1,10 @@
-// Menampilkan pesan error dari API (ApiError.message), dengan tombol coba lagi opsional.
 export default function ErrorAlert({ error, onRetry }) {
   if (!error) return null;
   return (
-    <div role="alert" className="flex items-center justify-between gap-3 rounded-xl bg-red-50 p-4 text-red-700">
-      <span>{error.message ?? 'Terjadi kesalahan'}</span>
+    <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-input border border-error bg-error-wash p-4 text-error">
+      <span className="font-medium">{error.message ?? 'Terjadi kesalahan. Coba lagi.'}</span>
       {onRetry && (
-        <button type="button" onClick={() => onRetry()} className="rounded-lg bg-white px-3 py-1 font-medium shadow-sm">
+        <button type="button" onClick={() => onRetry()} className="key key-quiet">
           Coba lagi
         </button>
       )}

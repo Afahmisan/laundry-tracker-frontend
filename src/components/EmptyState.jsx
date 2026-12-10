@@ -1,8 +1,10 @@
-export default function EmptyState({ title = 'Belum ada data', children }) {
+// `action` is the one control that fills this view (e.g. a link to create the first nota).
+export default function EmptyState({ title, children, action }) {
   return (
-    <div className="rounded-xl border border-dashed border-slate-300 p-8 text-center text-slate-500">
-      <p className="font-medium text-slate-700">{title}</p>
-      {children && <div className="mt-2 text-sm">{children}</div>}
+    <div className="rounded-card border border-dashed border-rule-2 p-8 text-center">
+      <p className="font-display text-lg font-semibold text-ink">{title}</p>
+      {children && <p className="mx-auto mt-2 text-ink-2">{children}</p>}
+      {action && <div className="mt-5">{action}</div>}
     </div>
   );
 }

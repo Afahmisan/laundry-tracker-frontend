@@ -1,9 +1,9 @@
-// Penanda halaman yang belum dikerjakan. Hapus saat halaman diimplementasikan.
+// TODO: replace each use with the real page from the issue number it carries (docs/05-development-plan.md).
 export default function Placeholder({ title, issue }) {
   return (
     <section>
-      <h1 className="mb-2 text-2xl font-bold">{title}</h1>
-      <p className="text-slate-500">Belum dikerjakan (issue #{issue}).</p>
+      <h1 className="mb-3">{title}</h1>
+      <p className="text-ink-2">Halaman ini masih dibuat (issue #{issue}).</p>
     </section>
   );
 }

@@ -29,7 +29,7 @@ export default function App() {
             <Route path="pengguna" element={<Placeholder title="Pengguna" issue={21} />} />
           </Route>
 
-          <Route path="*" element={<p className="p-6 text-center">Halaman tidak ditemukan.</p>} />
+          <Route path="*" element={<p className="p-6 text-center text-ink-2">Halaman tidak ditemukan.</p>} />
         </Route>
       </Route>
     </Routes>

@@ -24,42 +24,71 @@ export default function LoginPage() {
       navigate(location.state?.from ?? '/', { replace: true });
     } catch (err) {
       setError(err);
+      // The disabled submit button drops focus, so hand it to the first field the API rejected.
+      const first = ['username', 'password'].find((f) => err.fields?.[f]) ?? 'username';
+      requestAnimationFrame(() => document.getElementById(first)?.focus());
     } finally {
       setSubmitting(false);
     }
   }
 
-  const input = 'mt-1 w-full rounded-xl border border-slate-300 px-4 py-3 text-lg';
+  const fieldErrors = error?.fields ?? {};
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-sm flex-col justify-center p-6">
-      <h1 className="mb-6 text-center text-2xl font-bold">Laundry Tracker</h1>
-      <form onSubmit={handleSubmit} className="space-y-4 rounded-2xl bg-white p-6 shadow" noValidate>
-        {error && !Object.keys(error.fields).length && <ErrorAlert error={error} />}
-        <label className="block">
-          <span className="font-medium">Username</span>
-          <input className={input} value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" />
-          <FieldError error={error} name="username" />
-        </label>
-        <label className="block">
-          <span className="font-medium">Password</span>
-          <input
-            className={input}
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            autoComplete="current-password"
+    <main className="flex min-h-screen items-center justify-center bg-paper px-4 py-10">
+      <div className="w-full max-w-sm">
+        <div className="mb-6 flex flex-col items-center gap-3">
+          {/* The logo file carries a stray caption along its top edge; the inset crop hides it. */}
+          <img
+            src="/logo.png"
+            alt="Logo FAFE Laundry"
+            width="128"
+            height="128"
+            className="size-32 rounded-card object-cover [clip-path:inset(3%_round_8px)]"
           />
-          <FieldError error={error} name="password" />
-        </label>
-        <button
-          type="submit"
-          disabled={submitting}
-          className="w-full rounded-xl bg-sky-700 py-3 text-lg font-semibold text-white disabled:opacity-60"
-        >
-          {submitting ? 'Memproses...' : 'Masuk'}
-        </button>
-      </form>
+          <h1 className="text-center">Masuk untuk mulai kerja</h1>
+        </div>
+
+        <form onSubmit={handleSubmit} noValidate className="panel space-y-5 p-5">
+          {error && !Object.keys(fieldErrors).length && <ErrorAlert error={error} />}
+          <div>
+            <label htmlFor="username" className="field-label">
+              Username
+            </label>
+            <input
+              id="username"
+              className="field"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              autoComplete="username"
+              autoCapitalize="none"
+              aria-invalid={Boolean(fieldErrors.username)}
+              aria-describedby="username-error"
+            />
+            <FieldError id="username-error" error={error} name="username" />
+          </div>
+          <div>
+            <label htmlFor="password" className="field-label">
+              Password
+            </label>
+            <input
+              id="password"
+              type="password"
+              className="field"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              autoComplete="current-password"
+              aria-invalid={Boolean(fieldErrors.password)}
+              aria-describedby="password-error"
+            />
+            <FieldError id="password-error" error={error} name="password" />
+          </div>
+          <button type="submit" disabled={submitting} className="key key-primary w-full">
+            {submitting ? 'Memeriksa...' : 'Masuk'}
+          </button>
+        </form>
+        <p className="mt-4 text-center text-muted">Lupa password? Minta pemilik untuk menggantinya.</p>
+      </div>
     </main>
   );
 }
