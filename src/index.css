@@ -1,8 +1,8 @@
 /* Hallmark · shape: app screen · genre: modern-minimal · theme: Cobalt (deal 2/3, seed aplikasi-kerja-laundry-untuk-1c54·7297de8d·2026-12-10·r0), accent set to the FAFE logo navy
  * nav: top bar with wordmark, scrollable tab strip · signature: the navy keycap that moves a nota one step · states: loading, empty, error, field error, disabled
- * axes: light/grotesk-sans/cool · posture: restrained · contrast: pass · v2.0.0 */
-/* Hallmark · pre-emit critique: P4 H5 E4 S5 R5 V4 · weakest: E, dense mobile forms and tables need strict 44px tap targets and zero overflow at 375px; verified responsive stacking and native dialogs */
-@import "tailwindcss";
+ * axes: light/grotesk-sans/cool · posture: restrained · contrast: pass · v2.0.0
+ * redesign: restyle 2026-12-10 · paper kept (owner's call); status colours moved to IBM Carbon support palette (green/red/yellow); in-progress statuses navy; secondary key shadow flattened */
+/* Hallmark · pre-emit critique: P4 H5 E4 S5 R5 V4 · weakest: E, dense mobile forms and tables need strict 44px tap targets and zero overflow at 375px; verified responsive stacking and native dialogs */@import "tailwindcss";
 @import "@fontsource/ibm-plex-sans/400.css";
 @import "@fontsource/ibm-plex-sans/500.css";
 @import "@fontsource/familjen-grotesk/500.css";
@@ -335,10 +335,20 @@ html {
   }
 }
 
+/* Cashier receipt (PublicTrackingPage): only exists on paper / PDF. Monospace is the material
+   here, the way a thermal printer sets it; 80mm roll width, black on white, logo in greyscale. */
+.print-only {
+  display: none;
+}
+
 @media print {
+  @page {
+    margin: 8mm;
+  }
+
   body {
-    background: var(--color-key-face);
-    color: var(--color-ink);
+    background: var(--color-receipt-paper);
+    color: var(--color-receipt-ink);
     font-size: 14px;
   }
 
@@ -346,8 +356,88 @@ html {
     display: none !important;
   }
 
+  .print-only {
+    display: block;
+  }
+
   .panel {
     box-shadow: none;
     border-color: var(--color-rule-2);
+  }
+
+  .receipt {
+    width: 76mm;
+    margin: 0 auto;
+    color: var(--color-receipt-ink);
+    background: var(--color-receipt-paper);
+    font-family: var(--font-outlier);
+    font-size: 12px;
+    line-height: 1.45;
+  }
+
+  .receipt p {
+    margin: 0;
+  }
+
+  .receipt hr {
+    margin: 2.5mm 0;
+    border: 0;
+    border-top: 1px dashed var(--color-receipt-ink);
+  }
+
+  .receipt-head {
+    text-align: center;
+  }
+
+  .receipt-logo {
+    display: block;
+    width: 18mm;
+    height: 18mm;
+    margin: 0 auto 1.5mm;
+    object-fit: cover;
+    filter: grayscale(1) contrast(3);
+  }
+
+  .receipt-brand {
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  .receipt-strong {
+    font-weight: 700;
+  }
+
+  .receipt-total {
+    font-size: 15px;
+  }
+
+  .receipt-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 3mm;
+  }
+
+  .receipt-row > span:last-child {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .receipt-items {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .receipt-items li + li {
+    margin-top: 1.5mm;
+  }
+
+  .receipt-foot {
+    text-align: center;
+  }
+
+  .receipt-link {
+    overflow-wrap: anywhere;
+    font-size: 10px;
   }
 }

@@ -1,31 +1,20 @@
 import { PAYMENT_STATUS_LABELS, STATUS_LABELS } from '../lib/format.js';
 import { IconAlert, IconBag, IconCheck, IconClock, IconIron, IconReceipt, IconTruck, IconWash } from './Icons.jsx';
 
+// Waiting is plain, in progress is tinted navy, ready-to-hand-over is solid navy (it needs a
+// person), handed over is green: the job is closed.
+const WAITING = 'border-rule-2 bg-paper-2 text-ink-2';
+const WORKING = 'border-accent-2 bg-accent-wash text-accent';
+const READY = 'border-accent bg-accent text-accent-ink';
+const FINISHED = 'border-success bg-success-wash text-success-ink';
+
 const ORDER_STYLES = {
-  DITERIMA: {
-    classes: 'border-rule-2 bg-paper-2 text-ink-2',
-    Icon: IconReceipt,
-  },
-  DICUCI: {
-    classes: 'border-accent-2 bg-accent-wash text-accent',
-    Icon: IconWash,
-  },
-  DISETRIKA: {
-    classes: 'border-warn bg-warn-wash text-warn-ink',
-    Icon: IconIron,
-  },
-  SELESAI: {
-    classes: 'border-accent bg-accent-wash text-accent-deep',
-    Icon: IconCheck,
-  },
-  DIAMBIL: {
-    classes: 'border-success bg-success-wash text-success-ink',
-    Icon: IconBag,
-  },
-  DIANTAR: {
-    classes: 'border-success bg-success-wash text-success-ink',
-    Icon: IconTruck,
-  },
+  DITERIMA: { classes: WAITING, Icon: IconReceipt },
+  DICUCI: { classes: WORKING, Icon: IconWash },
+  DISETRIKA: { classes: WORKING, Icon: IconIron },
+  SELESAI: { classes: READY, Icon: IconCheck },
+  DIAMBIL: { classes: FINISHED, Icon: IconBag },
+  DIANTAR: { classes: FINISHED, Icon: IconTruck },
 };
 
 export function OrderStatusBadge({ status, label }) {

@@ -162,6 +162,11 @@ export function buildTrackingUrl(token) {
   return `${window.location.origin}/t/${token}`;
 }
 
+// WhatsApp formatting: *bold*, _italic_. The marker must touch the text on both sides
+// (no inner spaces at the edges), so wrap values only, never a whole line with a trailing space.
+const waBold = (text) => `*${String(text).trim()}*`;
+const waItalic = (text) => `_${String(text).trim()}_`;
+
 export function buildOrderCreatedWaMessage(order) {
   const items = (order.items ?? [])
     .map(
@@ -173,13 +178,15 @@ export function buildOrderCreatedWaMessage(order) {
   const lines = [
     `Halo ${order.customer?.name ?? 'Pelanggan'}, terima kasih sudah menitipkan cucian di FAFE Laundry.`,
     '',
-    `Nota #${order.id}`,
+    waBold(`Nota #${order.id}`),
     items,
-    `Total: ${formatRupiah(order.total)}`,
-    `Metode: ${HANDOVER_LABELS[order.handoverMethod] ?? order.handoverMethod}`,
-    `Estimasi selesai: ${formatDate(order.estimatedDoneAt)}`,
     '',
-    `Pantau status cucian dan nota digital di tautan ini:\n${link}`,
+    `Total: ${waBold(formatRupiah(order.total))}`,
+    `Metode: ${HANDOVER_LABELS[order.handoverMethod] ?? order.handoverMethod}`,
+    `Estimasi selesai: ${waBold(formatDate(order.estimatedDoneAt))}`,
+    '',
+    'Pantau status cucian dan nota digital di tautan ini:',
+    link,
   ];
   return lines.join('\n');
 }
@@ -188,20 +195,23 @@ export function buildOrderDoneWaMessage(order) {
   const link = buildTrackingUrl(order.trackingToken);
   const actionLine =
     order.handoverMethod === 'ANTAR'
-      ? 'Cucian akan segera kami antar ke alamat Anda.'
-      : 'Cucian sudah siap diambil di FAFE Laundry.';
+      ? `Cucian akan segera kami ${waBold('antar')} ke alamat Anda.`
+      : `Cucian sudah ${waBold('siap diambil')} di FAFE Laundry.`;
   const payLine =
     order.paymentStatus === 'BELUM_LUNAS' && order.customer?.paymentType !== 'BULANAN'
-      ? `Total pembayaran: ${formatRupiah(order.total)}.`
+      ? `Total pembayaran: ${waBold(formatRupiah(order.total))}`
       : order.customer?.paymentType === 'BULANAN'
-        ? 'Pembayaran masuk ke tagihan bulanan.'
-        : 'Status pembayaran: Lunas.';
+        ? waItalic('Pembayaran masuk ke tagihan bulanan.')
+        : `Status pembayaran: ${waBold('Lunas')}`;
   return [
-    `Halo ${order.customer?.name ?? 'Pelanggan'}, cucian Anda di FAFE Laundry (Nota #${order.id}) sudah selesai.`,
+    `Halo ${order.customer?.name ?? 'Pelanggan'}, cucian Anda di FAFE Laundry sudah selesai.`,
+    '',
+    waBold(`Nota #${order.id}`),
     actionLine,
     payLine,
     '',
-    `Rincian nota: ${link}`,
+    'Rincian nota:',
+    link,
   ].join('\n');
 }
 
@@ -209,8 +219,12 @@ export function buildOverdueWaMessage(bill) {
   const periodLabel = formatPeriodLabel(bill.period);
   return [
     `Halo ${bill.customer?.name ?? 'Pelanggan'}, ini pengingat ramah dari FAFE Laundry.`,
-    `Tagihan bulanan periode ${periodLabel} (${bill.orderCount} nota) sebesar ${formatRupiah(bill.amount)} telah melewati jatuh tempo ${formatDate(bill.dueDate)}.`,
-    'Mohon konfirmasi jika sudah melakukan pembayaran. Terima kasih.',
+    '',
+    `Tagihan bulanan periode ${waBold(periodLabel)} (${bill.orderCount} nota)`,
+    `Jumlah: ${waBold(formatRupiah(bill.amount))}`,
+    `Jatuh tempo: ${waBold(formatDate(bill.dueDate))}, sudah terlewat.`,
+    '',
+    waItalic('Mohon konfirmasi jika sudah melakukan pembayaran. Terima kasih.'),
   ].join('\n');
 }
 
