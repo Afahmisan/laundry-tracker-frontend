@@ -36,6 +36,16 @@ export function IconIron(props) {
   );
 }
 
+export function IconBox(props) {
+  return (
+    <Icon {...props}>
+      <path d="M3 7l9-4 9 4v10l-9 4-9-4V7Z" />
+      <path d="M3 7l9 4 9-4" />
+      <line x1="12" y1="11" x2="12" y2="21" />
+    </Icon>
+  );
+}
+
 export function IconTruck(props) {
   return (
     <Icon {...props}>

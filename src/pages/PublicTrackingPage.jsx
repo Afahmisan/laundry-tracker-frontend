@@ -2,6 +2,7 @@ import { useParams } from 'react-router';
 import ErrorAlert from '../components/ErrorAlert.jsx';
 import { IconPrinter } from '../components/Icons.jsx';
 import Loading from '../components/Loading.jsx';
+import PartProgress from '../components/PartProgress.jsx';
 import Rupiah from '../components/Rupiah.jsx';
 import { OrderStatusBadge, PaymentStatusBadge } from '../components/StatusBadge.jsx';
 import StatusSteps from '../components/StatusSteps.jsx';
@@ -145,7 +146,16 @@ export default function PublicTrackingPage() {
 
               <div className="space-y-2">
                 <h2 className="text-lg">Posisi cucian saat ini</h2>
-                <StatusSteps route={order.route ?? []} currentStatus={order.status} />
+                {(order.parts ?? []).length > 1 ? (
+                  <>
+                    <p className="text-ink-2">
+                      Cucian Anda dikerjakan dalam {order.parts.length} bagian. Siap diambil atau diantar setelah semua bagian selesai.
+                    </p>
+                    <PartProgress parts={order.parts} />
+                  </>
+                ) : (
+                  <StatusSteps route={order.route ?? []} currentStatus={order.status} />
+                )}
               </div>
 
               <dl className="grid gap-3 border-t border-rule pt-4 sm:grid-cols-3">

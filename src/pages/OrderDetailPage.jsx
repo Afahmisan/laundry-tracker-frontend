@@ -5,6 +5,7 @@ import ConfirmDialog from '../components/ConfirmDialog.jsx';
 import ErrorAlert from '../components/ErrorAlert.jsx';
 import { IconCopy } from '../components/Icons.jsx';
 import Loading from '../components/Loading.jsx';
+import PartProgress, { advanceableParts } from '../components/PartProgress.jsx';
 import Rupiah from '../components/Rupiah.jsx';
 import { OrderStatusBadge, PaymentStatusBadge } from '../components/StatusBadge.jsx';
 import StatusSteps from '../components/StatusSteps.jsx';
@@ -47,7 +48,8 @@ export default function OrderDetailPage() {
   const { options, labels } = useOptions();
   const { data, loading, error, reload } = useFetch(`/orders/${id}`);
 
-  const [advancing, setAdvancing] = useState(false);
+  // Key of the part being advanced ('single' for a one-part nota), or null.
+  const [advancing, setAdvancing] = useState(null);
   const [actionError, setActionError] = useState(null);
   const [actionNotice, setActionNotice] = useState(null);
   const [changingHandover, setChangingHandover] = useState(false);
@@ -90,16 +92,20 @@ export default function OrderDetailPage() {
         { value: 'ANTAR', label: 'Diantar' },
       ];
   const displayRoute = getDisplayRoute(order);
+  const parts = order.parts ?? [];
+  const isMixed = parts.length > 1;
+  const partsToAdvance = new Set(advanceableParts(order).map((part) => part.key));
   const logs = order.logs ?? [];
 
-  async function handleAdvance() {
-    setAdvancing(true);
+  // part is omitted for a one-part nota; a mixed nota advances one part at a time.
+  async function handleAdvance(part) {
+    setAdvancing(part?.key ?? 'single');
     setActionError(null);
     setActionNotice(null);
     try {
       const res = await api(`/orders/${order.id}/advance`, {
         method: 'POST',
-        body: { fromStatus: order.status },
+        body: part ? { fromStatus: part.status, part: part.key } : { fromStatus: order.status },
       });
       const updated = unwrapOrder(res);
       await reload({ silent: true });
@@ -114,7 +120,7 @@ export default function OrderDetailPage() {
         setActionError(err);
       }
     } finally {
-      setAdvancing(false);
+      setAdvancing(null);
     }
   }
 
@@ -209,14 +215,40 @@ export default function OrderDetailPage() {
         <h2 id="order-steps-heading" className="text-xl">
           Tahap pengerjaan
         </h2>
-        <StatusSteps route={displayRoute} currentStatus={order.status} labels={labels.orderStatus} />
+        {isMixed ? (
+          <>
+            <p className="text-ink-2">
+              Nota ini punya {parts.length} bagian dengan tahap berbeda. Siap diserahkan setelah semua bagian selesai.
+            </p>
+            <PartProgress
+              parts={parts}
+              labels={labels.orderStatus}
+              renderAction={(part) =>
+                partsToAdvance.has(part.key) && (
+                  <button
+                    type="button"
+                    disabled={advancing !== null}
+                    onClick={() => handleAdvance(part)}
+                    className="key key-primary w-full sm:w-auto"
+                  >
+                    {advancing === part.key
+                      ? 'Memperbarui...'
+                      : `Lanjut: ${labels.orderStatus[part.nextStatus] ?? STATUS_LABELS[part.nextStatus] ?? part.nextStatus}`}
+                  </button>
+                )
+              }
+            />
+          </>
+        ) : (
+          <StatusSteps route={displayRoute} currentStatus={order.status} labels={labels.orderStatus} />
+        )}
 
         <div className="flex flex-wrap items-center gap-2 border-t border-rule pt-4">
           {canAdvance && (
             <button
               type="button"
-              disabled={advancing}
-              onClick={handleAdvance}
+              disabled={advancing !== null}
+              onClick={() => handleAdvance()}
               className="key key-primary w-full sm:w-auto"
             >
               {advancing ? 'Memperbarui...' : `Lanjut: ${nextLabel}`}

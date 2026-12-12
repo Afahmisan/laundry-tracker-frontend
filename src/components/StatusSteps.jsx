@@ -1,12 +1,15 @@
 import { STATUS_LABELS } from '../lib/format.js';
 import { IconCheck } from './Icons.jsx';
 
-export default function StatusSteps({ route = [], currentStatus, labels = STATUS_LABELS }) {
+// Full class names so Tailwind keeps them: one column per step on wider screens.
+const COLUMNS = { 3: 'sm:grid-cols-3', 4: 'sm:grid-cols-4', 5: 'sm:grid-cols-5', 6: 'sm:grid-cols-6' };
+
+export default function StatusSteps({ route = [], currentStatus, labels = STATUS_LABELS, ariaLabel = 'Tahap pengerjaan cucian' }) {
   if (!route.length) return null;
   const currentIndex = route.indexOf(currentStatus);
 
   return (
-    <ol aria-label="Tahap pengerjaan cucian" className="grid gap-2 sm:grid-cols-5">
+    <ol aria-label={ariaLabel} className={`grid gap-2 ${COLUMNS[route.length] ?? 'sm:grid-cols-5'}`}>
       {route.map((step, index) => {
         // The last step of the route is the handover: once reached, the nota is closed, not in progress.
         const finished = currentIndex === route.length - 1;

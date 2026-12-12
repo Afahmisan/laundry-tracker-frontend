@@ -4,7 +4,7 @@ import { api } from '../api/client.js';
 import ConfirmDialog from '../components/ConfirmDialog.jsx';
 import EmptyState from '../components/EmptyState.jsx';
 import ErrorAlert from '../components/ErrorAlert.jsx';
-import { IconBag, IconIron, IconPlus, IconTruck, IconWash } from '../components/Icons.jsx';
+import { IconBag, IconBox, IconIron, IconPlus, IconTruck, IconWash } from '../components/Icons.jsx';
 import Loading from '../components/Loading.jsx';
 import OrderCard from '../components/OrderCard.jsx';
 import Pagination from '../components/Pagination.jsx';
@@ -28,6 +28,13 @@ const QUEUE_TABS = [
     Icon: IconIron,
     emptyTitle: 'Tidak ada cucian yang perlu disetrika',
     emptyText: 'Belum ada cucian siap setrika untuk saat ini.',
+  },
+  {
+    key: 'PACK',
+    label: 'Packing',
+    Icon: IconBox,
+    emptyTitle: 'Tidak ada cucian yang perlu dikemas',
+    emptyText: 'Karpet, sepatu, boneka, dan layanan lain yang perlu packing muncul di sini setelah dicuci.',
   },
   {
     key: 'DELIVER',
@@ -108,14 +115,15 @@ export default function TodayWorkPage() {
     await Promise.all([reloadOrders({ silent: true }), reloadDashboard({ silent: true })]);
   }
 
-  async function handleAdvance(order) {
+  // part is set when a mixed nota advances one of its parts.
+  async function handleAdvance(order, part) {
     setBusyId(order.id);
     setActionError(null);
     setDoneOrder(null);
     try {
       const res = await api(`/orders/${order.id}/advance`, {
         method: 'POST',
-        body: { fromStatus: order.status },
+        body: part ? { fromStatus: part.status, part: part.key } : { fromStatus: order.status },
       });
       const updated = unwrapOrder(res);
       if (updated?.status === 'SELESAI') {
