@@ -50,8 +50,7 @@ function ServiceForm({ initial = null, units = [], onSaved, onCancel }) {
       price: price.trim() === '' ? 0 : numericPrice,
       needsWash,
       needsIron,
-      // Ironed laundry is packed while ironing, so packing only applies without ironing.
-      needsPacking: !needsIron && needsPacking,
+      needsPacking,
       ...(isEdit ? { active } : {}),
     };
 
@@ -187,28 +186,21 @@ function ServiceForm({ initial = null, units = [], onSaved, onCancel }) {
         <label
           htmlFor={`${idPrefix}-needsPacking`}
           className={`flex min-h-12 items-center gap-3 rounded-input border px-3.5 py-2.5 font-display font-medium ${
-            needsIron
-              ? 'border-rule bg-paper-2 text-muted'
-              : needsPacking
-                ? 'border-accent bg-accent-wash text-accent'
-                : 'border-rule-2 bg-key-face text-ink'
+            needsPacking ? 'border-accent bg-accent-wash text-accent' : 'border-rule-2 bg-key-face text-ink'
           }`}
         >
           <input
             id={`${idPrefix}-needsPacking`}
             type="checkbox"
-            checked={!needsIron && needsPacking}
-            disabled={needsIron}
+            checked={needsPacking}
             onChange={(e) => setNeedsPacking(e.target.checked)}
             aria-describedby={`${idPrefix}-needsPacking-help`}
             className="size-5 shrink-0"
           />
-          <span>Perlu dikemas tersendiri setelah dicuci</span>
+          <span>Perlu dikemas</span>
         </label>
         <p id={`${idPrefix}-needsPacking-help`} className="text-sm text-muted">
-          {needsIron
-            ? 'Cucian yang disetrika langsung dikemas saat disetrika, jadi tidak perlu tahap packing.'
-            : 'Contoh: karpet, sepatu, boneka. Nota akan melewati tahap Dikemas sebelum selesai.'}
+          Tahap Dikemas dikerjakan setelah cuci atau setrika, sebelum cucian selesai.
         </p>
         <FieldError id={`${idPrefix}-needsWash-error`} error={error} name="needsWash" />
         <FieldError id={`${idPrefix}-needsIron-error`} error={error} name="needsIron" />
@@ -440,7 +432,7 @@ export default function ServicesPage() {
                   </td>
                   <td data-label="Perlu cuci">{service.needsWash ? 'Ya' : 'Tidak'}</td>
                   <td data-label="Perlu setrika">{service.needsIron ? 'Ya' : 'Tidak'}</td>
-                  <td data-label="Perlu packing">{service.needsPacking && !service.needsIron ? 'Ya' : 'Tidak'}</td>
+                  <td data-label="Perlu packing">{service.needsPacking ? 'Ya' : 'Tidak'}</td>
                   <td data-label="Status">
                     <span
                       className={`inline-flex rounded-input border px-2.5 py-0.5 font-display text-sm font-medium ${

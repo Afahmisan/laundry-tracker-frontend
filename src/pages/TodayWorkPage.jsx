@@ -34,7 +34,7 @@ const QUEUE_TABS = [
     label: 'Packing',
     Icon: IconBox,
     emptyTitle: 'Tidak ada cucian yang perlu dikemas',
-    emptyText: 'Karpet, sepatu, boneka, dan layanan lain yang perlu packing muncul di sini setelah dicuci.',
+    emptyText: 'Cucian dari layanan yang perlu dikemas muncul di sini setelah dicuci atau disetrika.',
   },
   {
     key: 'DELIVER',
