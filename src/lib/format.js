@@ -4,6 +4,7 @@ export const STATUS_LABELS = {
   DITERIMA: 'Diterima',
   DICUCI: 'Dicuci',
   DISETRIKA: 'Disetrika',
+  DIKEMAS: 'Dikemas',
   SELESAI: 'Selesai',
   DIAMBIL: 'Diambil',
   DIANTAR: 'Diantar',

@@ -8,6 +8,7 @@ import {
   PAYMENT_TYPE_LABELS,
   STATUS_LABELS,
 } from '../lib/format.js';
+import { advanceableParts } from './PartProgress.jsx';
 import Rupiah from './Rupiah.jsx';
 import { OrderStatusBadge, PaymentStatusBadge } from './StatusBadge.jsx';
 import WaButton from './WaButton.jsx';
@@ -27,6 +28,9 @@ export default function OrderCard({
   const paymentType = order.customer?.paymentType;
   const handoverText = labels?.handoverMethod?.[order.handoverMethod] ?? HANDOVER_LABELS[order.handoverMethod] ?? order.handoverMethod;
   const items = order.items ?? [];
+  const parts = order.parts ?? [];
+  const isMixed = parts.length > 1;
+  const statusText = (status) => labels?.orderStatus?.[status] ?? STATUS_LABELS[status] ?? status;
 
   return (
     <article className="panel p-4">
@@ -60,6 +64,17 @@ export default function OrderCard({
               <li key={item.id ?? `${item.serviceId}-${idx}`} className="flex items-baseline justify-between gap-3">
                 <span className="min-w-0">{item.serviceName}</span>
                 <span className="shrink-0 text-ink-2 num">{formatQuantity(item.quantity, item.unit)}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {isMixed && (
+          <ul aria-label="Bagian nota" className="space-y-2 rounded-input bg-paper-2 px-3 py-2.5">
+            {parts.map((part) => (
+              <li key={part.key} className="flex flex-wrap items-center justify-between gap-2">
+                <span className="min-w-0 font-medium text-ink">{part.label}</span>
+                <OrderStatusBadge status={part.status} label={labels?.orderStatus?.[part.status]} />
               </li>
             ))}
           </ul>
@@ -107,6 +122,19 @@ export default function OrderCard({
             {busy ? 'Menyimpan...' : `Lanjut: ${nextLabel}`}
           </button>
         )}
+
+        {isMixed &&
+          advanceableParts(order).map((part) => (
+            <button
+              key={part.key}
+              type="button"
+              disabled={busy}
+              onClick={() => onAdvance?.(order, part)}
+              className="key key-primary w-full sm:w-auto"
+            >
+              {busy ? 'Menyimpan...' : `Lanjut ${part.label}: ${statusText(part.nextStatus)}`}
+            </button>
+          ))}
 
         {canHandover && (
           <button

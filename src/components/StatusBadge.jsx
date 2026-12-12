@@ -1,5 +1,5 @@
 import { PAYMENT_STATUS_LABELS, STATUS_LABELS } from '../lib/format.js';
-import { IconAlert, IconBag, IconCheck, IconClock, IconIron, IconReceipt, IconTruck, IconWash } from './Icons.jsx';
+import { IconAlert, IconBag, IconBox, IconCheck, IconClock, IconIron, IconReceipt, IconTruck, IconWash } from './Icons.jsx';
 
 // Waiting is plain, in progress is tinted navy, ready-to-hand-over is solid navy (it needs a
 // person), handed over is green: the job is closed.
@@ -12,6 +12,7 @@ const ORDER_STYLES = {
   DITERIMA: { classes: WAITING, Icon: IconReceipt },
   DICUCI: { classes: WORKING, Icon: IconWash },
   DISETRIKA: { classes: WORKING, Icon: IconIron },
+  DIKEMAS: { classes: WORKING, Icon: IconBox },
   SELESAI: { classes: READY, Icon: IconCheck },
   DIAMBIL: { classes: FINISHED, Icon: IconBag },
   DIANTAR: { classes: FINISHED, Icon: IconTruck },

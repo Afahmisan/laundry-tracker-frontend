@@ -18,10 +18,11 @@ import {
   unwrapList,
 } from '../lib/format.js';
 
-const STATUS_ORDER = ['DITERIMA', 'DICUCI', 'DISETRIKA', 'SELESAI', 'DIAMBIL', 'DIANTAR'];
+const STATUS_ORDER = ['DITERIMA', 'DICUCI', 'DISETRIKA', 'DIKEMAS', 'SELESAI', 'DIAMBIL', 'DIANTAR'];
 const QUEUE_ITEMS = [
   { key: 'WASH', label: 'Perlu dicuci' },
   { key: 'IRON', label: 'Perlu disetrika' },
+  { key: 'PACK', label: 'Perlu dikemas' },
   { key: 'DELIVER', label: 'Siap diantar' },
   { key: 'PICKUP', label: 'Siap diambil' },
 ];
@@ -200,7 +201,7 @@ export default function DashboardPage() {
                 Nota masuk hari ini: <strong className="text-ink">{dashboard.ordersToday ?? 0}</strong>
               </p>
             </div>
-            <div className="grid grid-cols-2 gap-4 border-t border-rule pt-4 sm:grid-cols-4">
+            <div className="grid grid-cols-2 gap-4 border-t border-rule pt-4 sm:grid-cols-3 lg:grid-cols-5">
               {QUEUE_ITEMS.map((item) => (
                 <Link
                   key={item.key}
