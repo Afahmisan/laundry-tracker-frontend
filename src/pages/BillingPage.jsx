@@ -13,6 +13,7 @@ import {
   buildOverdueWaMessage,
   currentJakartaPeriod,
   formatDate,
+  formatPeriodDueDate,
   formatPeriodLabel,
   unwrapList,
 } from '../lib/format.js';
@@ -39,6 +40,7 @@ export default function BillingPage() {
 
   const bills = unwrapList(data, 'billing');
   const pagination = data?.pagination;
+  const isAllPeriods = period === 'ALL';
   const hasExtraFilters = Boolean(overdueOnly || q);
 
   function updateParams(updates) {
@@ -60,12 +62,16 @@ export default function BillingPage() {
       <div>
         <h1>Tagihan bulanan</h1>
         <p className="mt-1 text-ink-2">
-          Periode {formatPeriodLabel(period)}. Jatuh tempo tanggal 10 bulan berikutnya.
+          {isAllPeriods
+            ? overdueOnly
+              ? 'Menampilkan semua tagihan lewat tempo dari seluruh periode.'
+              : 'Menampilkan semua tagihan belum lunas dari seluruh periode.'
+            : `Periode ${formatPeriodLabel(period)}. Batas bayar tagihan periode ini: ${formatPeriodDueDate(period)}.`}
         </p>
       </div>
 
       <search>
-        <form onSubmit={handleSearch} className="panel grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-[auto_1fr_auto_auto]">
+        <form onSubmit={handleSearch} className="panel grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-[auto_auto_1fr_auto_auto]">
           <div>
             <label htmlFor="billing-period" className="field-label">
               Periode bulan
@@ -74,9 +80,33 @@ export default function BillingPage() {
               id="billing-period"
               type="month"
               className="field field-compact"
-              value={period}
-              onChange={(e) => updateParams({ period: e.target.value || currentJakartaPeriod(), page: 1 })}
+              value={isAllPeriods ? '' : period}
+              onChange={(e) => updateParams({ period: e.target.value || 'ALL', page: 1 })}
             />
+          </div>
+
+          <div className="flex items-end">
+            <label
+              htmlFor="billing-all-periods"
+              className={`flex min-h-11 w-full items-center gap-2.5 rounded-input border px-3 py-2 font-display text-sm font-medium ${
+                isAllPeriods ? 'border-accent bg-accent-wash text-accent' : 'border-rule-2 bg-key-face text-ink'
+              }`}
+            >
+              <input
+                id="billing-all-periods"
+                type="checkbox"
+                checked={isAllPeriods}
+                onChange={(e) =>
+                  updateParams({
+                    period: e.target.checked ? 'ALL' : currentJakartaPeriod(),
+                    overdue: e.target.checked ? (overdueOnly ? 'true' : '') : '',
+                    page: 1,
+                  })
+                }
+                className="size-5 shrink-0"
+              />
+              <span>Semua bulan</span>
+            </label>
           </div>
 
           <div>
@@ -106,7 +136,14 @@ export default function BillingPage() {
                 id="billing-overdue"
                 type="checkbox"
                 checked={overdueOnly}
-                onChange={(e) => updateParams({ overdue: e.target.checked ? 'true' : '', page: 1 })}
+                onChange={(e) => {
+                  const checked = e.target.checked;
+                  updateParams({
+                    overdue: checked ? 'true' : '',
+                    period: checked ? 'ALL' : period,
+                    page: 1,
+                  });
+                }}
                 className="size-5 shrink-0"
               />
               <span>Lewat tempo saja</span>
@@ -128,7 +165,13 @@ export default function BillingPage() {
         <Loading text="Memuat daftar tagihan bulanan..." />
       ) : bills.length === 0 ? (
         <EmptyState
-          title={hasExtraFilters ? 'Tidak ada tagihan yang cocok' : `Tidak ada tagihan belum lunas pada ${formatPeriodLabel(period)}`}
+          title={
+            hasExtraFilters
+              ? 'Tidak ada tagihan yang cocok'
+              : isAllPeriods
+                ? 'Tidak ada tagihan belum lunas'
+                : `Tidak ada tagihan belum lunas pada ${formatPeriodLabel(period)}`
+          }
           action={
             hasExtraFilters ? (
               <button
@@ -139,7 +182,7 @@ export default function BillingPage() {
                 }}
                 className="key key-quiet"
               >
-                Tampilkan semua tagihan bulan ini
+                {isAllPeriods ? 'Tampilkan semua tagihan' : 'Tampilkan semua tagihan bulan ini'}
               </button>
             ) : null
           }
@@ -154,6 +197,7 @@ export default function BillingPage() {
             <thead>
               <tr>
                 <th>Pelanggan</th>
+                <th>Periode</th>
                 <th>Jumlah nota</th>
                 <th>Total tagihan</th>
                 <th>Jatuh tempo</th>
@@ -175,6 +219,9 @@ export default function BillingPage() {
                         {customer.name ?? 'Pelanggan'}
                       </Link>
                       {customer.phone && <p className="text-sm text-muted num">{customer.phone}</p>}
+                    </td>
+                    <td data-label="Periode" className="text-ink-2">
+                      {formatPeriodLabel(billPeriod)}
                     </td>
                     <td data-label="Jumlah nota" className="num text-ink">
                       {bill.orderCount} nota

@@ -144,6 +144,18 @@ export function formatPeriodLabel(period) {
   }).format(date);
 }
 
+export function formatPeriodDueDate(period) {
+  if (!period || !/^\d{4}-\d{2}$/.test(period)) return '-';
+  const [year, month] = period.split('-').map(Number);
+  const date = new Date(Date.UTC(year, month, 10));
+  return new Intl.DateTimeFormat('id-ID', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(date);
+}
+
 export function normalizeWaPhone(phone) {
   const digits = String(phone ?? '').replace(/\D/g, '');
   if (!digits) return '';
