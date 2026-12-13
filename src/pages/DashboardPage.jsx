@@ -23,6 +23,7 @@ const QUEUE_ITEMS = [
   { key: 'WASH', label: 'Perlu dicuci' },
   { key: 'IRON', label: 'Perlu disetrika' },
   { key: 'PACK', label: 'Perlu dikemas' },
+  { key: 'FINISH', label: 'Siap diselesaikan' },
   { key: 'DELIVER', label: 'Siap diantar' },
   { key: 'PICKUP', label: 'Siap diambil' },
 ];
@@ -201,7 +202,7 @@ export default function DashboardPage() {
                 Nota masuk hari ini: <strong className="text-ink">{dashboard.ordersToday ?? 0}</strong>
               </p>
             </div>
-            <div className="grid grid-cols-2 gap-4 border-t border-rule pt-4 sm:grid-cols-3 lg:grid-cols-5">
+            <div className="grid grid-cols-2 gap-4 border-t border-rule pt-4 sm:grid-cols-3 lg:grid-cols-6">
               {QUEUE_ITEMS.map((item) => (
                 <Link
                   key={item.key}
@@ -271,7 +272,7 @@ export default function DashboardPage() {
                   <div className="space-y-1">
                     <dt className="text-sm text-muted">Tagihan bulanan belum lunas</dt>
                     <dd className="font-display text-2xl font-semibold text-ink">
-                      <Link to="/tagihan" className="underline decoration-rule-2 underline-offset-4 hover:decoration-ink">
+                      <Link to="/tagihan?period=ALL" className="underline decoration-rule-2 underline-offset-4 hover:decoration-ink">
                         <Rupiah amount={money.unpaidMonthly} />
                       </Link>
                     </dd>
@@ -283,7 +284,7 @@ export default function DashboardPage() {
                         money.overdueCustomers > 0 ? 'text-error' : 'text-ink'
                       }`}
                     >
-                      <Link to="/tagihan?overdue=true" className="underline decoration-rule-2 underline-offset-4 hover:decoration-current">
+                      <Link to="/tagihan?period=ALL&overdue=true" className="underline decoration-rule-2 underline-offset-4 hover:decoration-current">
                         {money.overdueCustomers ?? 0} pelanggan
                       </Link>
                     </dd>

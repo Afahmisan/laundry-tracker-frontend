@@ -4,7 +4,7 @@ import { api } from '../api/client.js';
 import ConfirmDialog from '../components/ConfirmDialog.jsx';
 import EmptyState from '../components/EmptyState.jsx';
 import ErrorAlert from '../components/ErrorAlert.jsx';
-import { IconBag, IconBox, IconIron, IconPlus, IconTruck, IconWash } from '../components/Icons.jsx';
+import { IconBag, IconBox, IconCheck, IconIron, IconPlus, IconTruck, IconWash } from '../components/Icons.jsx';
 import Loading from '../components/Loading.jsx';
 import OrderCard from '../components/OrderCard.jsx';
 import Pagination from '../components/Pagination.jsx';
@@ -35,6 +35,13 @@ const QUEUE_TABS = [
     Icon: IconBox,
     emptyTitle: 'Tidak ada cucian yang perlu dikemas',
     emptyText: 'Cucian dari layanan yang perlu dikemas muncul di sini setelah dicuci atau disetrika.',
+  },
+  {
+    key: 'FINISH',
+    label: 'Selesai',
+    Icon: IconCheck,
+    emptyTitle: 'Tidak ada cucian yang siap diselesaikan',
+    emptyText: 'Cucian yang sedang di tahap terakhir pengerjaan muncul di sini untuk ditandai selesai.',
   },
   {
     key: 'DELIVER',
